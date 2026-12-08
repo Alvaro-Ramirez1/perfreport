@@ -55,7 +55,7 @@ fn main() {
     let mut sys = System::new_all();
     sys.refresh_all();
 
-        // Section 1: Processors
+    // Section 1: Processors
     println!("Logical processors : {}", sys.cpus().len());
 
     // Section 2: Memory
@@ -63,11 +63,7 @@ fn main() {
     let used_memory = sys.used_memory();
     let free_memory = total_memory.saturating_sub(used_memory);
 
-    let mem_load: u64 = if total_memory > 0 {
-        used_memory * 100 / total_memory
-    } else {
-        0
-    };
+    let mem_load: u64 = (used_memory * 100).checked_div(total_memory).unwrap_or(0);
 
     println!("Memory total (GB)  : {:.2}", total_memory as f64 / GB);
     println!("Memory free (GB)   : {:.2}", free_memory as f64 / GB);
@@ -85,8 +81,7 @@ fn main() {
         let free = disk.available_space();
 
         if total > 0 {
-            disk_used_pct = (total.saturating_sub(free)) as f64
-                / total as f64 * 100.0;
+            disk_used_pct = (total.saturating_sub(free)) as f64 / total as f64 * 100.0;
         }
 
         println!("Disk total (GB)    : {:.2}", total as f64 / GB);
@@ -102,11 +97,7 @@ fn main() {
         disk_used_pct,
     };
     let score = compute_score(&findings);
-    println!(
-        "Efficiency score   : {} / 100 ({})",
-        score,
-        rating(score)
-    );
+    println!("Efficiency score   : {} / 100 ({})", score, rating(score));
     println!("Done.");
 }
 #[cfg(test)]
